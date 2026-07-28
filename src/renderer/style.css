@@ -1,0 +1,302 @@
+:root {
+  --bg: #1e2024;
+  --panel: #24272d;
+  --panel-2: #2d313a;
+  --card: #2a2e35;
+  --text: #e6e8ea;
+  --muted: #9aa0a8;
+  --accent: #5b9dd9;
+  --accent-2: #4a86bd;
+  --danger: #d96666;
+  --border: #383d45;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #app { height: 100%; width: 100%; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+#app { display: grid; grid-template-columns: 300px 1fr; }
+
+#panel {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.brand h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.5px; }
+.brand h1 span { color: var(--accent); }
+
+/* ── Tarjetas ─────────────────────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card-head {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+/* Secciones colapsables */
+details.card > summary.card-head {
+  cursor: pointer; list-style: none; user-select: none; display: flex; align-items: center;
+}
+details.card > summary.card-head::-webkit-details-marker { display: none; }
+details.card > summary.card-head::after { content: '▸'; margin-left: auto; transition: transform 0.15s; }
+details.card[open] > summary.card-head::after { transform: rotate(90deg); }
+
+/* Panel flotante de la pieza seleccionada (derecha del editor) */
+.sel-float {
+  position: absolute; top: 14px; right: 14px; width: 282px;
+  max-height: calc(100% - 28px);
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.sel-float .ff-head { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.sel-scroll { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
+
+/* ── Controles ────────────────────────────────────────────────────────── */
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--text);
+}
+label.stack { flex-direction: column; align-items: stretch; gap: 6px; }
+
+input, select {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 14px;
+}
+input[type="text"], input[type="number"] { width: 120px; }
+label.stack select, label.stack input[type="range"] { width: 100%; }
+input[type="range"] { padding: 0; accent-color: var(--accent); }
+input:focus, select:focus { outline: 1px solid var(--accent); }
+
+/* ── Botones ──────────────────────────────────────────────────────────── */
+button {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px;
+  border-radius: 7px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+button:hover { background: var(--accent); border-color: var(--accent); }
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+  padding: 11px;
+}
+button.primary:hover { background: var(--accent-2); }
+button.full { width: 100%; }
+button.danger:hover { background: var(--danger); border-color: var(--danger); }
+
+.btn-row { display: flex; gap: 9px; }
+.btn-row button { flex: 1; }
+
+.rot-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.rot-row button { flex: none; width: 38px; padding: 6px 0; font-weight: 700; }
+
+/* ── Galería de acabados ──────────────────────────────────────────────── */
+.finish-block { display: flex; flex-direction: column; gap: 7px; }
+.finish-label { font-size: 13px; color: var(--text); }
+.finish-label span { color: var(--muted); }
+.finish-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.swatch {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.1s;
+}
+.swatch:hover { transform: scale(1.08); }
+.swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+.actions { flex-direction: row; }
+.actions button { flex: 1; }
+
+.hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.hint.sub { margin-top: -4px; }
+
+/* ── Despiece ─────────────────────────────────────────────────────────── */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 500; }
+td:nth-child(3), td:nth-child(4),
+th:nth-child(3), th:nth-child(4) { text-align: right; }
+
+/* ── Viewport + cotas ─────────────────────────────────────────────────── */
+#stage { position: relative; }
+#view { width: 100%; height: 100%; display: block; }
+#labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+/* Estilo Moblo: pills oscuros para cotas, verdes para distancias */
+.measure-label, .dim-label {
+  background: rgba(38, 42, 49, 0.95);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 11px;
+  white-space: nowrap;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+}
+.measure-label.dist, .measure-label.snapped { background: rgba(87, 227, 137, 0.95); color: #0a2417; }
+.measure-label.muted { background: rgba(70, 76, 85, 0.95); }
+.measure-label.danger { background: rgba(255, 107, 107, 0.95); color: #2a0a0a; }
+.measure-label.tape { background: rgba(255, 210, 74, 0.96); color: #2a1f00; }
+.measure-label.aligned { background: rgba(87, 227, 137, 0.97); color: #0a2417; }
+
+/* Metro: marcador magnético (anillo que sigue al cursor) y puntos de extremo */
+.snap-marker {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid #4fc3f7; background: rgba(79, 195, 247, 0.2);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); pointer-events: none;
+}
+.measure-dot {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: #ffd24a; border: 2px solid #2a1f00;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); pointer-events: none;
+}
+
+/* Botón de herramienta activo (ej. metro) */
+button.active-tool { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Outliner de piezas y grupos */
+.outliner { display: flex; flex-direction: column; gap: 2px; max-height: 230px; overflow-y: auto; }
+.ol-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 6px; border-radius: 6px; font-size: 13px; cursor: pointer;
+}
+.ol-row:hover { background: var(--panel-2); }
+.ol-row.active { background: rgba(91, 157, 217, 0.28); }
+.ol-row.child { margin-left: 14px; }
+.ol-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ol-row.is-hidden .ol-name { color: var(--muted); font-style: italic; }
+.ol-check { flex: none; width: auto; accent-color: var(--accent); }
+.ol-eye, .ol-x {
+  flex: none; width: 24px; background: none; border: none;
+  color: var(--muted); padding: 2px; font-size: 14px; cursor: pointer;
+}
+.ol-eye:hover, .ol-x:hover { color: var(--text); background: none; }
+.ol-group { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.ol-group input.gname {
+  flex: 1; background: transparent; border: none; color: var(--text);
+  font-weight: 600; font-size: 13px; padding: 2px 4px; width: 100%;
+}
+.ol-group input.gname:focus { background: var(--panel-2); outline: 1px solid var(--accent); border-radius: 4px; }
+
+/* #4/#5 Barra inferior de modos (mover / escalar / rotar) */
+.toolbar {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px;
+  background: rgba(38, 42, 49, 0.96); padding: 6px; border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.toolbar .mode {
+  width: 42px; height: 36px; background: transparent; border: none;
+  color: #cfd4da; font-size: 18px; border-radius: 9px; cursor: pointer;
+}
+.toolbar .mode:hover { background: rgba(255, 255, 255, 0.08); }
+.toolbar .mode.active { background: var(--accent); color: #fff; }
+.tb-sep { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.15); margin: 2px 2px; }
+
+/* #2 Acabados/colores en un flotante sobre el editor */
+.finish-float {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  background: rgba(38, 42, 49, 0.97); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  max-width: 460px;
+}
+.ff-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 8px; font-size: 12px; color: var(--muted);
+}
+.ff-head span span { color: var(--text); font-weight: 600; }
+.ff-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 2px 6px; }
+.ff-close:hover { color: var(--text); background: none; }
+.finish-float .finish-grid { display: flex; flex-wrap: wrap; gap: 6px; max-width: 436px; }
+.finish-float .swatch { width: 30px; height: 30px; aspect-ratio: auto; }
+
+.ff-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.ff-tab {
+  background: transparent; border: 1px solid var(--border); color: var(--muted);
+  font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+}
+.ff-tab:hover { color: var(--text); background: var(--panel-2); border-color: var(--panel-2); }
+.ff-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ff-search {
+  width: 100%; margin-bottom: 8px;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 7px; padding: 6px 9px; font-size: 13px;
+}
+
+/* #4 Nombre de la pieza seleccionada, centrado abajo */
+.piece-name {
+  position: absolute;
+  bottom: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(38, 42, 49, 0.96);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* Casilla de visibilidad */
+label.check { flex-direction: row; justify-content: flex-start; gap: 8px; cursor: pointer; }
+label.check input { width: auto; accent-color: var(--accent); }
+
+.band-block { display: flex; flex-direction: column; gap: 7px; }
+.band-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+.band-row .check { font-size: 12px; gap: 6px; }
+
+/* Bloque de ranura */
+.groove-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.12);
+}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moblo West</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="panel">
+        <header class="brand">
+          <h1>Moblo <span>West</span></h1>
+        </header>
+
+        <button id="btn-add" class="primary">+ Agregar pieza</button>
+        <button id="btn-measure" class="full">📏 Medir distancia</button>
+        <label class="check" id="measure-opts" hidden><input id="opt-measure-straight" type="checkbox" /> Medir en línea recta (X/Y)</label>
+        <button id="btn-show-hidden" class="full" hidden>Mostrar ocultas</button>
+        <p class="hint sub">Botón izq.: girar · rueda/der.: desplazar · clic: seleccionar ·
+          flecha: mover (<b>Ctrl</b> rotar) · <b>Supr</b> borrar · <b>Ctrl+Z</b> deshacer.</p>
+
+        <details class="card" open>
+          <summary class="card-head">Piezas</summary>
+          <div class="btn-row">
+            <button id="btn-select-all">Seleccionar todo</button>
+            <button id="btn-group">Agrupar</button>
+          </div>
+          <div id="outliner" class="outliner"></div>
+        </details>
+
+        <details class="card" open>
+          <summary class="card-head">Despiece</summary>
+          <table id="cutlist">
+            <thead><tr><th>Pieza</th><th>Medida</th><th>Esp.</th><th>Cant.</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button id="btn-pdf" class="full">Exportar despiece a PDF</button>
+        </details>
+
+        <details class="card">
+          <summary class="card-head">Opciones</summary>
+          <label class="check"><input id="opt-model-dims" type="checkbox" checked /> Medidas del mueble</label>
+          <label class="check"><input id="opt-sel-dims" type="checkbox" checked /> Cotas de la pieza</label>
+          <label class="check"><input id="opt-snap" type="checkbox" checked /> Imantar piezas</label>
+          <label class="check"><input id="opt-align" type="checkbox" checked /> Guías de alineación</label>
+          <label class="check"><input id="opt-move-dims" type="checkbox" checked /> Cotas al mover</label>
+          <label class="check"><input id="opt-collision" type="checkbox" checked /> Avisar superposición</label>
+          <label class="check"><input id="opt-auto-banding" type="checkbox" checked /> Cantos automáticos</label>
+        </details>
+
+        <section class="card actions">
+          <button id="btn-save">Guardar</button>
+          <button id="btn-open">Abrir</button>
+        </section>
+      </aside>
+
+      <main id="stage">
+        <canvas id="view"></canvas>
+        <div id="labels"></div>
+        <div id="piece-name" class="piece-name" hidden></div>
+        <div id="toolbar" class="toolbar" hidden>
+          <button id="mode-move" class="mode active" title="Mover">↔</button>
+          <button id="mode-scale" class="mode" title="Cambiar medidas">⤢</button>
+          <button id="mode-rotate" class="mode" title="Rotar">⟳</button>
+          <span class="tb-sep"></span>
+          <button id="mode-finish" class="mode" title="Acabado / textura">🎨</button>
+        </div>
+
+        <!-- Editor de la pieza seleccionada, flotante a la derecha -->
+        <div id="sel-float" class="sel-float" hidden>
+          <div class="ff-head">
+            <span>Pieza: <span id="sel-float-name">—</span></span>
+            <button id="sel-close" class="ff-close" title="Cerrar">✕</button>
+          </div>
+          <div class="sel-scroll">
+            <label>Nombre <input id="sel-label" type="text" /></label>
+            <label>Ancho  <input id="sel-w" type="number" min="20" step="5" /></label>
+            <label>Alto   <input id="sel-h" type="number" min="20" step="5" /></label>
+            <label class="stack">Espesor: <span id="sel-thick-val">18 mm</span>
+              <input id="sel-thick" type="range" min="3" max="40" step="1" value="18" />
+            </label>
+            <label class="stack">Veta paralela a
+              <select id="sel-grain">
+                <option value="h">el ancho</option>
+                <option value="v">el alto</option>
+              </select>
+            </label>
+            <div class="band-block">
+              <span class="finish-label">Canto (lados a la vista)</span>
+              <div class="band-row">
+                <label class="check"><input id="band-top" type="checkbox" /> Arriba</label>
+                <label class="check"><input id="band-bottom" type="checkbox" /> Abajo</label>
+                <label class="check"><input id="band-left" type="checkbox" /> Izq.</label>
+                <label class="check"><input id="band-right" type="checkbox" /> Der.</label>
+              </div>
+            </div>
+            <label class="stack">Bordes redondos: <span id="sel-radius-val">0 mm</span>
+              <input id="sel-radius" type="range" min="0" max="40" step="1" value="0" />
+            </label>
+            <label class="stack">Curvatura: <span id="sel-bend-val">recta</span>
+              <input id="sel-bend" type="range" min="0" max="180" step="1" value="0" />
+            </label>
+            <div class="groove-block">
+              <span class="finish-label">Ranura (hendidura)</span>
+              <label>Profundidad <input id="sel-gd" type="number" min="0" step="1" value="0" /></label>
+              <label>Grosor <input id="sel-gw" type="number" min="0" step="1" value="0" /></label>
+              <label class="stack">Posición: <span id="sel-gp-val">centro</span>
+                <input id="sel-gp" type="range" min="0" max="100" step="1" value="50" />
+              </label>
+            </div>
+            <div class="groove-block">
+              <span class="finish-label">Contorno (cortes / curvas)</span>
+              <button id="btn-edit-contour" class="full">✏️ Editar contorno</button>
+              <button id="btn-subdiv" class="full">Más puntos (subdividir)</button>
+              <button id="btn-reset-contour" class="full">Restablecer contorno</button>
+              <p class="hint"><b>celeste</b> = esquina (corte en ángulo) · <b>ámbar</b> = borde
+                (afuera redondea, adentro hunde). Doble clic agrega vértice; <b>Supr</b> lo borra.</p>
+            </div>
+            <div class="rot-row">
+              <span>Rotar 90°:</span>
+              <button id="btn-rot-x" title="Rotar en eje X">X</button>
+              <button id="btn-rot-y" title="Rotar en eje Y">Y</button>
+              <button id="btn-rot-z" title="Rotar en eje Z">Z</button>
+            </div>
+            <button id="btn-level" class="full" title="Alinea a 90° y apoya en el piso">Nivelar pieza</button>
+            <label class="check"><input id="sel-visible" type="checkbox" checked /> Pieza visible</label>
+            <div class="btn-row">
+              <button id="btn-dup">Duplicar</button>
+              <button id="btn-del" class="danger">Eliminar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="finish-float" class="finish-float" hidden>
+          <div class="ff-head">
+            <span>Acabado: <span id="sel-finish-name">—</span></span>
+            <button id="ff-close" class="ff-close" title="Cerrar">✕</button>
+          </div>
+          <div id="ff-tabs" class="ff-tabs"></div>
+          <input id="ff-search" class="ff-search" type="text" placeholder="Buscar acabado…" />
+          <div id="sel-finishes" class="finish-grid"></div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
